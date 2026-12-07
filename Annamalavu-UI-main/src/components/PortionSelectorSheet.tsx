@@ -137,22 +137,43 @@ export function PortionSelectorSheet({
     },
   ];
 
+  const katoriGrams = food.bowlGrams?.katori ?? 150;
   const bowlUnits: { id: BowlLiquidUnit; label: string; sub: string }[] = [
     {
       id: 'katori',
-      label: '1 Katori',
-      sub: `150ml · ${food.bowlGrams?.katori ?? 150}g`,
+      label: 'Katori',
+      sub: `${katoriGrams}g`,
+    },
+    {
+      id: 'small_bowl',
+      label: 'Small Bowl',
+      sub: `${food.bowlGrams?.smallBowl ?? Math.max(20, Math.round(katoriGrams * 0.75))}g`,
+    },
+    {
+      id: 'medium_bowl',
+      label: 'Medium Bowl',
+      sub: `${food.bowlGrams?.mediumBowl ?? Math.max(35, Math.round(katoriGrams * 1.2))}g`,
     },
     {
       id: 'large_bowl',
       label: 'Large Bowl',
-      sub: `250ml · ${food.bowlGrams?.largeBowl ?? 250}g`,
+      sub: `${food.bowlGrams?.largeBowl ?? Math.max(50, Math.round(katoriGrams * 1.65))}g`,
     },
-    {
-      id: 'tbsp',
-      label: 'Tablespoon',
-      sub: `15ml · ${food.bowlGrams?.tbsp ?? 15}g`,
-    },
+    ...(food.pieceGrams
+      ? [
+          {
+            id: 'piece' as BowlLiquidUnit,
+            label: food.pieceLabel ? `${food.pieceLabel}s` : 'Pieces',
+            sub: `1 = ${food.pieceGrams}g`,
+          },
+        ]
+      : [
+          {
+            id: 'tbsp' as BowlLiquidUnit,
+            label: 'Tablespoon',
+            sub: `${food.bowlGrams?.tbsp ?? 15}g`,
+          },
+        ]),
     {
       id: 'grams',
       label: 'Grams',
@@ -173,9 +194,13 @@ export function PortionSelectorSheet({
     },
   ];
 
+  const isSmallPieceMode =
+    selection.unit === 'piece' && (food.pieceGrams ?? 50) <= 10;
   const quickQuantities = isGramMode
     ? [50, 100, 150, 200]
-    : [0.5, 1, 1.5, 2, 3];
+    : isSmallPieceMode
+      ? [1, 3, 5, 10, 15]
+      : [0.5, 1, 1.5, 2, 3];
 
   return (
     <div
@@ -482,7 +507,11 @@ export function PortionSelectorSheet({
                         : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                     }`}
                   >
-                    {isGramMode ? `${val}g` : val}
+                    {isGramMode
+                      ? `${val}g`
+                      : selection.unit === 'katori'
+                        ? `${val} Katori`
+                        : val}
                   </button>
                 );
               })}

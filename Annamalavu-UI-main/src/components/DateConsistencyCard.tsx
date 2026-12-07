@@ -77,11 +77,11 @@ export function DateConsistencyCard({
         </button>
       </div>
 
-      {/* Bottom half: 90-Day Consistency & Heatmap trigger */}
+      {/* Bottom half: Active Consistency & Heatmap trigger */}
       <button
         type="button"
         onClick={onOpenHeatmap}
-        aria-label="Open 90-day consistency heatmap"
+        aria-label="Open consistency heatmap since December 6, 2026"
         className="flex w-full items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-left transition-colors hover:bg-slate-50/80 dark:border-slate-800 dark:hover:bg-slate-800/60"
       >
         <div className="flex min-w-0 items-center gap-2.5">
@@ -90,10 +90,10 @@ export function DateConsistencyCard({
           </div>
           <div className="min-w-0">
             <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-              90-Day Consistency
+              Consistency · Since 6 Dec
             </p>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-              {onTargetDaysLast30} of last 30 days on target
+              {onTargetDaysLast30} of {Math.max(heatmapDays.length, 1)} days ≤ goal
             </p>
           </div>
         </div>
@@ -105,9 +105,11 @@ export function DateConsistencyCard({
               className={`h-3 w-3 rounded-[3px] ${
                 day.status === 'on_target'
                   ? 'bg-emerald-500'
-                  : day.status === 'off_target'
+                  : day.status === 'slightly_over'
                     ? 'bg-amber-400'
-                    : 'bg-slate-200 dark:bg-slate-700'
+                    : day.status === 'over_limit'
+                      ? 'bg-rose-500'
+                      : 'bg-slate-200 dark:bg-slate-700'
               }`}
             />
           ))}

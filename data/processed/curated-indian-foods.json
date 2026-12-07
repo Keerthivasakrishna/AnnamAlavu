@@ -226,7 +226,9 @@
     "bowlGrams": {
       "katori": 150,
       "largeBowl": 250,
-      "tbsp": 15
+      "tbsp": 15,
+      "smallBowl": 112,
+      "mediumBowl": 180
     },
     "oilProfile": {
       "showProminent": true,
@@ -267,7 +269,9 @@
     "bowlGrams": {
       "katori": 150,
       "largeBowl": 250,
-      "tbsp": 15
+      "tbsp": 15,
+      "smallBowl": 112,
+      "mediumBowl": 180
     },
     "oilProfile": {
       "showProminent": true,
@@ -308,7 +312,9 @@
     "bowlGrams": {
       "katori": 150,
       "largeBowl": 250,
-      "tbsp": 15
+      "tbsp": 15,
+      "smallBowl": 112,
+      "mediumBowl": 180
     },
     "oilProfile": {
       "showProminent": true,
@@ -630,7 +636,9 @@
     "bowlGrams": {
       "katori": 140,
       "largeBowl": 235,
-      "tbsp": 15
+      "tbsp": 15,
+      "smallBowl": 105,
+      "mediumBowl": 168
     },
     "oilProfile": {
       "showProminent": true,
@@ -669,7 +677,9 @@
     "bowlGrams": {
       "katori": 145,
       "largeBowl": 240,
-      "tbsp": 15
+      "tbsp": 15,
+      "smallBowl": 109,
+      "mediumBowl": 174
     },
     "oilProfile": {
       "showProminent": true,
@@ -709,7 +719,9 @@
     "bowlGrams": {
       "katori": 155,
       "largeBowl": 260,
-      "tbsp": 16
+      "tbsp": 16,
+      "smallBowl": 116,
+      "mediumBowl": 186
     },
     "oilProfile": {
       "showProminent": true,
@@ -749,7 +761,9 @@
     "bowlGrams": {
       "katori": 150,
       "largeBowl": 250,
-      "tbsp": 16
+      "tbsp": 16,
+      "smallBowl": 112,
+      "mediumBowl": 180
     },
     "oilProfile": {
       "showProminent": true,
@@ -791,7 +805,9 @@
     "bowlGrams": {
       "katori": 150,
       "largeBowl": 250,
-      "tbsp": 15
+      "tbsp": 15,
+      "smallBowl": 112,
+      "mediumBowl": 180
     },
     "oilProfile": {
       "showProminent": true,
@@ -834,7 +850,9 @@
     "bowlGrams": {
       "katori": 150,
       "largeBowl": 250,
-      "tbsp": 15
+      "tbsp": 15,
+      "smallBowl": 112,
+      "mediumBowl": 180
     },
     "oilProfile": {
       "showProminent": true,
@@ -876,7 +894,9 @@
     "bowlGrams": {
       "katori": 155,
       "largeBowl": 260,
-      "tbsp": 16
+      "tbsp": 16,
+      "smallBowl": 116,
+      "mediumBowl": 186
     },
     "oilProfile": {
       "showProminent": true,
@@ -916,7 +936,9 @@
     "bowlGrams": {
       "katori": 155,
       "largeBowl": 260,
-      "tbsp": 16
+      "tbsp": 16,
+      "smallBowl": 116,
+      "mediumBowl": 186
     },
     "oilProfile": {
       "showProminent": true,
@@ -957,7 +979,9 @@
     "bowlGrams": {
       "katori": 155,
       "largeBowl": 260,
-      "tbsp": 16
+      "tbsp": 16,
+      "smallBowl": 116,
+      "mediumBowl": 186
     },
     "oilProfile": {
       "showProminent": true,
@@ -1000,7 +1024,9 @@
     "bowlGrams": {
       "katori": 155,
       "largeBowl": 260,
-      "tbsp": 16
+      "tbsp": 16,
+      "smallBowl": 116,
+      "mediumBowl": 186
     },
     "oilProfile": {
       "showProminent": true,
@@ -1042,7 +1068,9 @@
     "bowlGrams": {
       "katori": 155,
       "largeBowl": 260,
-      "tbsp": 16
+      "tbsp": 16,
+      "smallBowl": 116,
+      "mediumBowl": 186
     },
     "oilProfile": {
       "showProminent": true,
@@ -1084,7 +1112,9 @@
     "bowlGrams": {
       "katori": 160,
       "largeBowl": 265,
-      "tbsp": 16
+      "tbsp": 16,
+      "smallBowl": 120,
+      "mediumBowl": 192
     },
     "oilProfile": {
       "showProminent": true,
@@ -1126,7 +1156,9 @@
     "bowlGrams": {
       "katori": 125,
       "largeBowl": 210,
-      "tbsp": 14
+      "tbsp": 14,
+      "smallBowl": 94,
+      "mediumBowl": 150
     },
     "oilProfile": {
       "showProminent": true,
@@ -1167,7 +1199,9 @@
     "bowlGrams": {
       "katori": 135,
       "largeBowl": 225,
-      "tbsp": 14
+      "tbsp": 14,
+      "smallBowl": 101,
+      "mediumBowl": 162
     },
     "oilProfile": {
       "showProminent": true,
@@ -1207,7 +1241,9 @@
     "bowlGrams": {
       "katori": 140,
       "largeBowl": 230,
-      "tbsp": 15
+      "tbsp": 15,
+      "smallBowl": 105,
+      "mediumBowl": 168
     },
     "oilProfile": {
       "showProminent": true,
@@ -1249,7 +1285,9 @@
     "bowlGrams": {
       "katori": 140,
       "largeBowl": 230,
-      "tbsp": 14
+      "tbsp": 14,
+      "smallBowl": 105,
+      "mediumBowl": 168
     },
     "oilProfile": {
       "showProminent": true,
@@ -1363,7 +1401,9 @@
     "bowlGrams": {
       "katori": 130,
       "largeBowl": 220,
-      "tbsp": 14
+      "tbsp": 14,
+      "smallBowl": 98,
+      "mediumBowl": 156
     },
     "oilProfile": {
       "showProminent": true,
@@ -1402,7 +1442,9 @@
     "bowlGrams": {
       "katori": 25,
       "largeBowl": 42,
-      "tbsp": 3
+      "tbsp": 3,
+      "smallBowl": 20,
+      "mediumBowl": 35
     },
     "oilProfile": {
       "showProminent": true,
@@ -1443,7 +1485,9 @@
     "bowlGrams": {
       "katori": 150,
       "largeBowl": 250,
-      "tbsp": 15
+      "tbsp": 15,
+      "smallBowl": 112,
+      "mediumBowl": 180
     },
     "oilProfile": {
       "showProminent": true,
@@ -1560,7 +1604,9 @@
     "bowlGrams": {
       "katori": 150,
       "largeBowl": 250,
-      "tbsp": 15
+      "tbsp": 15,
+      "smallBowl": 112,
+      "mediumBowl": 180
     },
     "oilProfile": {
       "showProminent": false,
@@ -1644,7 +1690,9 @@
     "bowlGrams": {
       "katori": 140,
       "largeBowl": 230,
-      "tbsp": 15
+      "tbsp": 15,
+      "smallBowl": 105,
+      "mediumBowl": 168
     },
     "oilProfile": {
       "showProminent": true,
@@ -1765,7 +1813,9 @@
     "bowlGrams": {
       "katori": 150,
       "largeBowl": 250,
-      "tbsp": 15
+      "tbsp": 15,
+      "smallBowl": 112,
+      "mediumBowl": 180
     },
     "oilProfile": {
       "showProminent": false,
@@ -1808,7 +1858,9 @@
     "bowlGrams": {
       "katori": 150,
       "largeBowl": 250,
-      "tbsp": 15
+      "tbsp": 15,
+      "smallBowl": 112,
+      "mediumBowl": 180
     },
     "oilProfile": {
       "showProminent": false,
@@ -1849,7 +1901,9 @@
     "bowlGrams": {
       "katori": 150,
       "largeBowl": 250,
-      "tbsp": 15
+      "tbsp": 15,
+      "smallBowl": 112,
+      "mediumBowl": 180
     },
     "oilProfile": {
       "showProminent": false,
@@ -1890,12 +1944,156 @@
     "bowlGrams": {
       "katori": 150,
       "largeBowl": 250,
-      "tbsp": 15
+      "tbsp": 15,
+      "smallBowl": 112,
+      "mediumBowl": 180
     },
     "oilProfile": {
       "showProminent": false,
       "defaultLevel": "none",
       "baseOilGramsPerServing": 0
+    },
+    "source": "curated",
+    "sourceReference": "Annam Alavu Curated Indian Portions"
+  },
+  {
+    "id": "fryums-wheel-chips",
+    "name": "Fryums / Wheel Chips (Fried)",
+    "aliases": [
+      "fryums",
+      "wheel chips",
+      "farfar",
+      "nalli",
+      "bobby",
+      "crispy fryums",
+      "fried snack"
+    ],
+    "category": "Breakfast & Snacks",
+    "measurementType": "bowl_liquid",
+    "per100g": {
+      "calories": 478,
+      "protein": 5.2,
+      "carbs": 64.5,
+      "fat": 22.0,
+      "sugar_g": 1.2
+    },
+    "microsPer100g": {
+      "fiber": 2.1,
+      "sodium": 920,
+      "iron": 1.2,
+      "calcium": 24,
+      "potassium": 165
+    },
+    "standardServingLabel": "1 Katori · 10 Pieces (30g)",
+    "standardServingGrams": 30,
+    "bowlGrams": {
+      "katori": 30,
+      "smallBowl": 25,
+      "mediumBowl": 40,
+      "largeBowl": 55,
+      "tbsp": 5
+    },
+    "pieceGrams": 3,
+    "pieceLabel": "Piece",
+    "servingUnitName": "katori",
+    "oilProfile": {
+      "showProminent": true,
+      "defaultLevel": "standard",
+      "baseOilGramsPerServing": 6.5
+    },
+    "source": "curated",
+    "sourceReference": "Annam Alavu Curated Indian Portions"
+  },
+  {
+    "id": "vadagam",
+    "name": "Vadagam (Fried Crisp / Vadam)",
+    "aliases": [
+      "vadagam",
+      "vadam",
+      "koozh vadam",
+      "onion vadagam",
+      "rice vadam",
+      "appalam"
+    ],
+    "category": "Breakfast & Snacks",
+    "measurementType": "bowl_liquid",
+    "per100g": {
+      "calories": 452,
+      "protein": 4.8,
+      "carbs": 62.0,
+      "fat": 20.4,
+      "sugar_g": 1.8
+    },
+    "microsPer100g": {
+      "fiber": 2.8,
+      "sodium": 860,
+      "iron": 1.6,
+      "calcium": 32,
+      "potassium": 190
+    },
+    "standardServingLabel": "1 Katori · ~3 Pieces (35g)",
+    "standardServingGrams": 35,
+    "bowlGrams": {
+      "katori": 35,
+      "smallBowl": 30,
+      "mediumBowl": 45,
+      "largeBowl": 60,
+      "tbsp": 8
+    },
+    "pieceGrams": 12,
+    "pieceLabel": "Piece",
+    "servingUnitName": "katori",
+    "oilProfile": {
+      "showProminent": true,
+      "defaultLevel": "standard",
+      "baseOilGramsPerServing": 7.0
+    },
+    "source": "curated",
+    "sourceReference": "Annam Alavu Curated Indian Portions"
+  },
+  {
+    "id": "vatthal",
+    "name": "Vatthal (Fried Sun-Dried Vathal)",
+    "aliases": [
+      "vatthal",
+      "vathal",
+      "sundakkai vathal",
+      "manathakkali vathal",
+      "mor milagai",
+      "kothavarangai vathal"
+    ],
+    "category": "Breakfast & Snacks",
+    "measurementType": "bowl_liquid",
+    "per100g": {
+      "calories": 418,
+      "protein": 6.4,
+      "carbs": 49.5,
+      "fat": 21.8,
+      "sugar_g": 2.6
+    },
+    "microsPer100g": {
+      "fiber": 6.8,
+      "sodium": 980,
+      "iron": 3.1,
+      "calcium": 92,
+      "potassium": 410
+    },
+    "standardServingLabel": "1 Katori · 5 Pieces (25g)",
+    "standardServingGrams": 25,
+    "bowlGrams": {
+      "katori": 25,
+      "smallBowl": 20,
+      "mediumBowl": 35,
+      "largeBowl": 50,
+      "tbsp": 6
+    },
+    "pieceGrams": 5,
+    "pieceLabel": "Piece",
+    "servingUnitName": "katori",
+    "oilProfile": {
+      "showProminent": true,
+      "defaultLevel": "standard",
+      "baseOilGramsPerServing": 5.5
     },
     "source": "curated",
     "sourceReference": "Annam Alavu Curated Indian Portions"

@@ -1,4 +1,4 @@
-import { CheckCircle2, CircleAlert, MinusCircle, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, CircleAlert, MinusCircle, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { HeatmapDay } from '../types/nutrition';
 import { parseDateKey } from '../utils/nutritionCalc';
@@ -7,6 +7,18 @@ interface HeatmapModalProps {
   isOpen: boolean;
   days: HeatmapDay[];
   onClose: () => void;
+}
+
+interface MonthWeekColumn {
+  weekLabel: string;
+  rangeLabel: string;
+  cells: (HeatmapDay | null)[];
+}
+
+interface MonthGroup {
+  monthKey: string;
+  monthLabel: string;
+  weeks: MonthWeekColumn[];
 }
 
 export function HeatmapModal({ isOpen, days, onClose }: HeatmapModalProps) {
@@ -52,23 +64,70 @@ export function HeatmapModal({ isOpen, days, onClose }: HeatmapModalProps) {
     return { onTargetCount, loggedCount: loggedDays.length, avgCalories, streak };
   }, [days]);
 
-  const weeks = useMemo(() => {
+  const monthGroups = useMemo<MonthGroup[]>(() => {
     if (days.length === 0) return [];
-    const firstDate = parseDateKey(days[0].dateKey);
-    const startWeekday = (firstDate.getDay() + 6) % 7;
 
-    const padded: (HeatmapDay | null)[] = [
-      ...Array<null>(startWeekday).fill(null),
-      ...days,
-    ];
-
-    const cols: (HeatmapDay | null)[][] = [];
-    for (let i = 0; i < padded.length; i += 7) {
-      const slice = padded.slice(i, i + 7);
-      while (slice.length < 7) slice.push(null);
-      cols.push(slice);
+    const byMonth = new Map<string, HeatmapDay[]>();
+    for (const day of days) {
+      const monthKey = day.dateKey.slice(0, 7);
+      const list = byMonth.get(monthKey) ?? [];
+      list.push(day);
+      byMonth.set(monthKey, list);
     }
-    return cols;
+
+    const groups: MonthGroup[] = [];
+
+    for (const [monthKey, monthDays] of byMonth.entries()) {
+      const sampleDate = parseDateKey(monthDays[0].dateKey);
+      const monthLabel = sampleDate.toLocaleDateString('en-IN', {
+        month: 'short',
+        year: 'numeric',
+      });
+
+      const weeks: MonthWeekColumn[] = [];
+      let currentCells: (HeatmapDay | null)[] = Array(7).fill(null);
+
+      for (let i = 0; i < monthDays.length; i++) {
+        const day = monthDays[i];
+        const parsed = parseDateKey(day.dateKey);
+        const weekdayIdx = (parsed.getDay() + 6) % 7; // Mon=0..Sun=6
+
+        if (i > 0 && weekdayIdx === 0) {
+          const firstValid = currentCells.find(Boolean);
+          weeks.push({
+            weekLabel: `W${weeks.length + 1}`,
+            rangeLabel: firstValid
+              ? parseDateKey(firstValid.dateKey).toLocaleDateString('en-IN', {
+                  day: 'numeric',
+                  month: 'short',
+                })
+              : '',
+            cells: currentCells,
+          });
+          currentCells = Array(7).fill(null);
+        }
+
+        currentCells[weekdayIdx] = day;
+      }
+
+      if (currentCells.some(Boolean)) {
+        const firstValid = currentCells.find(Boolean);
+        weeks.push({
+          weekLabel: `W${weeks.length + 1}`,
+          rangeLabel: firstValid
+            ? parseDateKey(firstValid.dateKey).toLocaleDateString('en-IN', {
+                day: 'numeric',
+                month: 'short',
+              })
+            : '',
+          cells: currentCells,
+        });
+      }
+
+      groups.push({ monthKey, monthLabel, weeks });
+    }
+
+    return groups;
   }, [days]);
 
   if (!isOpen) return null;
@@ -77,18 +136,30 @@ export function HeatmapModal({ isOpen, days, onClose }: HeatmapModalProps) {
 
   const getStatusMeta = (day: HeatmapDay) => {
     if (day.status === 'on_target') {
+      const under = day.target - day.calories;
       return {
-        label: 'Within Target',
+        label:
+          under > 0
+            ? `Within Goal (${under} kcal under)`
+            : 'Exact Goal Met',
         textClass: 'text-emerald-700 dark:text-emerald-400',
         Icon: CheckCircle2,
       };
     }
-    if (day.status === 'off_target') {
-      const over = day.calories > day.target;
+    if (day.status === 'slightly_over') {
+      const over = day.calories - day.target;
       return {
-        label: over ? 'Over Target' : 'Under Target',
+        label: `Slightly Over (+${over} kcal, within +200)`,
         textClass: 'text-amber-700 dark:text-amber-400',
         Icon: CircleAlert,
+      };
+    }
+    if (day.status === 'over_limit') {
+      const over = day.calories - day.target;
+      return {
+        label: `Over Goal (+${over} kcal, above +200)`,
+        textClass: 'text-rose-700 dark:text-rose-400',
+        Icon: AlertTriangle,
       };
     }
     return {
@@ -122,10 +193,10 @@ export function HeatmapModal({ isOpen, days, onClose }: HeatmapModalProps) {
               id="heatmap-modal-title"
               className="font-display text-lg font-bold text-slate-900 dark:text-slate-100"
             >
-              90-Day Consistency
+              Consistency Heatmap
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Daily calorie adherence · Includes today&apos;s live status
+              Active tracking since 6 Dec 2026 · Relative to daily calorie goal
             </p>
           </div>
           <button
@@ -145,7 +216,7 @@ export function HeatmapModal({ isOpen, days, onClose }: HeatmapModalProps) {
                 {stats.onTargetCount}
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                On-target days
+                Days ≤ goal
               </p>
             </div>
             <div>
@@ -168,76 +239,104 @@ export function HeatmapModal({ isOpen, days, onClose }: HeatmapModalProps) {
 
           <div>
             <div className="overflow-x-auto pb-2 no-scrollbar">
-              <div className="inline-flex gap-1.5">
-                <div className="grid grid-rows-7 gap-1.5 pr-1 text-[10px] font-medium text-slate-400 dark:text-slate-500">
-                  <span className="flex h-4 items-center">Mon</span>
-                  <span className="h-4" />
-                  <span className="flex h-4 items-center">Wed</span>
-                  <span className="h-4" />
-                  <span className="flex h-4 items-center">Fri</span>
-                  <span className="h-4" />
-                  <span className="flex h-4 items-center">Sun</span>
+              <div className="inline-flex items-start gap-4">
+                <div className="pt-8 grid grid-rows-7 gap-1.5 pr-1 text-[10px] font-medium text-slate-400 dark:text-slate-500">
+                  <span className="flex h-4 items-center sm:h-[18px]">Mon</span>
+                  <span className="flex h-4 items-center sm:h-[18px]">Tue</span>
+                  <span className="flex h-4 items-center sm:h-[18px]">Wed</span>
+                  <span className="flex h-4 items-center sm:h-[18px]">Thu</span>
+                  <span className="flex h-4 items-center sm:h-[18px]">Fri</span>
+                  <span className="flex h-4 items-center sm:h-[18px]">Sat</span>
+                  <span className="flex h-4 items-center sm:h-[18px]">Sun</span>
                 </div>
 
-                {weeks.map((week, wIdx) => (
-                  <div key={wIdx} className="grid grid-rows-7 gap-1.5">
-                    {week.map((day, dIdx) => {
-                      if (!day) {
-                        return (
-                          <div
-                            key={`empty-${wIdx}-${dIdx}`}
-                            className="h-4 w-4 sm:h-[18px] sm:w-[18px]"
-                          />
-                        );
-                      }
+                {monthGroups.map((month) => (
+                  <div key={month.monthKey} className="space-y-1.5">
+                    <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                      {month.monthLabel}
+                    </p>
+                    <div className="inline-flex gap-2">
+                      {month.weeks.map((week) => (
+                        <div
+                          key={`${month.monthKey}-${week.weekLabel}`}
+                          className="flex flex-col items-center gap-1"
+                        >
+                          <span
+                            title={week.rangeLabel}
+                            className="text-[10px] font-medium text-slate-400 dark:text-slate-500 whitespace-nowrap"
+                          >
+                            {week.weekLabel}
+                          </span>
+                          <div className="grid grid-rows-7 gap-1.5">
+                            {week.cells.map((day, dIdx) => {
+                              if (!day) {
+                                return (
+                                  <div
+                                    key={`empty-${month.monthKey}-${week.weekLabel}-${dIdx}`}
+                                    className="h-4 w-4 sm:h-[18px] sm:w-[18px]"
+                                  />
+                                );
+                              }
 
-                      const isSelected = activeDay?.dateKey === day.dateKey;
-                      const colorClass =
-                        day.status === 'on_target'
-                          ? 'bg-emerald-500 hover:bg-emerald-600'
-                          : day.status === 'off_target'
-                            ? 'bg-amber-400 hover:bg-amber-500'
-                            : 'bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600';
+                              const isSelected = activeDay?.dateKey === day.dateKey;
+                              const colorClass =
+                                day.status === 'on_target'
+                                  ? 'bg-emerald-500 hover:bg-emerald-600'
+                                  : day.status === 'slightly_over'
+                                    ? 'bg-amber-400 hover:bg-amber-500'
+                                    : day.status === 'over_limit'
+                                      ? 'bg-rose-500 hover:bg-rose-600'
+                                      : 'bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600';
 
-                      return (
-                        <button
-                          key={day.dateKey}
-                          type="button"
-                          onClick={() => setSelectedDay(day)}
-                          title={`${day.label}: ${day.calories} kcal`}
-                          aria-label={`${day.label}: ${
-                            day.status === 'unlogged'
-                              ? 'Unlogged'
-                              : `${day.calories} calories`
-                          }`}
-                          className={`h-4 w-4 rounded-[4px] transition-transform sm:h-[18px] sm:w-[18px] ${colorClass} ${
-                            isSelected
-                              ? 'ring-2 ring-slate-900 ring-offset-1 scale-110 dark:ring-slate-100 dark:ring-offset-slate-900'
-                              : ''
-                          }`}
-                        />
-                      );
-                    })}
+                              return (
+                                <button
+                                  key={day.dateKey}
+                                  type="button"
+                                  onClick={() => setSelectedDay(day)}
+                                  title={`${day.label}: ${
+                                    day.status === 'unlogged'
+                                      ? 'Unlogged'
+                                      : `${day.calories} kcal`
+                                  }`}
+                                  aria-label={`${day.label}: ${
+                                    day.status === 'unlogged'
+                                      ? 'Unlogged'
+                                      : `${day.calories} calories`
+                                  }`}
+                                  className={`h-4 w-4 rounded-[4px] transition-transform sm:h-[18px] sm:w-[18px] ${colorClass} ${
+                                    isSelected
+                                      ? 'ring-2 ring-slate-900 ring-offset-1 scale-110 dark:ring-slate-100 dark:ring-offset-slate-900'
+                                      : ''
+                                  }`}
+                                />
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
-              <div className="flex flex-wrap items-center gap-4">
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-3 w-3 rounded-[3px] bg-emerald-500" />
-                  <span>Within target</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-3 w-3 rounded-[3px] bg-amber-400" />
-                  <span>Over / under</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-3 w-3 rounded-[3px] bg-slate-200 dark:bg-slate-700" />
-                  <span>Unlogged</span>
-                </span>
-              </div>
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500 dark:text-slate-400">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-3 w-3 rounded-[3px] bg-emerald-500" />
+                <span>≤ Goal</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-3 w-3 rounded-[3px] bg-amber-400" />
+                <span>+1 to +200 kcal</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-3 w-3 rounded-[3px] bg-rose-500" />
+                <span>&gt; Goal + 200</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-3 w-3 rounded-[3px] bg-slate-200 dark:bg-slate-700" />
+                <span>Unlogged</span>
+              </span>
             </div>
           </div>
 
@@ -262,7 +361,7 @@ export function HeatmapModal({ isOpen, days, onClose }: HeatmapModalProps) {
                     : `${activeDay.calories.toLocaleString('en-IN')} kcal`}
                 </p>
                 <p className="text-xs text-slate-400">
-                  Target {activeDay.target.toLocaleString('en-IN')} kcal
+                  Goal {activeDay.target.toLocaleString('en-IN')} kcal
                 </p>
               </div>
             </div>

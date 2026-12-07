@@ -297,7 +297,7 @@ def infer_ifct_portion_and_oil(code: str, name: str, category: str) -> dict[str,
                 "measurementType": "bowl_liquid",
                 "standardServingLabel": "1 Katori · 150g",
                 "standardServingGrams": 150,
-                "bowlGrams": {"katori": 150, "largeBowl": 250, "tbsp": 15},
+                "bowlGrams": {"katori": 150, "smallBowl": 110, "mediumBowl": 180, "largeBowl": 250, "tbsp": 15},
                 "servingUnitName": "bowl",
                 "oilProfile": {"showProminent": False, "defaultLevel": "none", "baseOilGramsPerServing": 0},
             }
@@ -327,7 +327,7 @@ def infer_ifct_portion_and_oil(code: str, name: str, category: str) -> dict[str,
             "measurementType": "bowl_liquid",
             "standardServingLabel": "1 Cup · 200ml (200g)",
             "standardServingGrams": 200,
-            "bowlGrams": {"katori": 150, "largeBowl": 250, "tbsp": 15},
+            "bowlGrams": {"katori": 150, "smallBowl": 110, "mediumBowl": 180, "largeBowl": 250, "tbsp": 15},
             "servingUnitName": "cup",
             "oilProfile": {"showProminent": False, "defaultLevel": "none", "baseOilGramsPerServing": 0},
         }
@@ -340,7 +340,13 @@ def infer_ifct_portion_and_oil(code: str, name: str, category: str) -> dict[str,
             "measurementType": "bowl_liquid",
             "standardServingLabel": f"1 Tbsp ({tbsp_g}g)",
             "standardServingGrams": tbsp_g,
-            "bowlGrams": {"katori": katori_g, "largeBowl": katori_g * 2, "tbsp": tbsp_g},
+            "bowlGrams": {
+                "katori": katori_g,
+                "smallBowl": max(20, round(katori_g * 0.8)),
+                "mediumBowl": max(40, round(katori_g * 1.4)),
+                "largeBowl": katori_g * 2,
+                "tbsp": tbsp_g,
+            },
             "servingUnitName": "tablespoon",
             "oilProfile": {"showProminent": False, "defaultLevel": "none", "baseOilGramsPerServing": 0},
         }
@@ -350,7 +356,7 @@ def infer_ifct_portion_and_oil(code: str, name: str, category: str) -> dict[str,
         "measurementType": "bowl_liquid",
         "standardServingLabel": "100g Edible Portion",
         "standardServingGrams": 100,
-        "bowlGrams": {"katori": 100, "largeBowl": 200, "tbsp": 15},
+        "bowlGrams": {"katori": 100, "smallBowl": 100, "mediumBowl": 150, "largeBowl": 200, "tbsp": 15},
         "servingUnitName": "100g",
         "oilProfile": {"showProminent": False, "defaultLevel": "none", "baseOilGramsPerServing": 0},
     }
@@ -698,6 +704,8 @@ def extract_anuvaad_indb() -> list[dict[str, Any]]:
                 "standardServingGrams": std_g,
                 "bowlGrams": {
                     "katori": katori_g,
+                    "smallBowl": max(80, round(katori_g * 0.75)),
+                    "mediumBowl": max(140, round(katori_g * 1.2)),
                     "largeBowl": large_g,
                     "tbsp": tbsp_g,
                 },
@@ -718,6 +726,18 @@ def extract_anuvaad_indb() -> list[dict[str, Any]]:
                 "pieceLabel": piece_label,
                 "servingUnitName": piece_label.lower(),
             }
+            # Rice, grains, dals, curries, and snacks served by plate/dish also support Katori & Bowls
+            if category in ("Rice & Grains", "Dals & Curries", "South Indian", "Breakfast & Snacks") and u_lower in ("plate", "small plate", "dish", "portion", ""):
+                portion_fields["measurementType"] = "bowl_liquid"
+                portion_fields["bowlGrams"] = {
+                    "katori": 150,
+                    "smallBowl": 110,
+                    "mediumBowl": 180,
+                    "largeBowl": 250,
+                    "tbsp": 15,
+                }
+                portion_fields["standardServingLabel"] = "1 Katori · 150ml (150g)"
+                portion_fields["standardServingGrams"] = 150
 
         # Smart oil profile
         lower_name = name.lower()
@@ -809,11 +829,71 @@ CURATED_SUGAR_PER_100G: dict[str, float] = {
     "masala-chai": 5.6,
     "masala-chaas": 1.8,
     "sweet-lassi": 11.5,
+    "fryums-wheel-chips": 1.2,
+    "vadagam": 1.8,
+    "vatthal": 2.6,
 }
+
+EXTRA_CURATED_INDIAN_SNACKS: list[dict[str, Any]] = [
+    {
+        "id": "fryums-wheel-chips",
+        "name": "Fryums / Wheel Chips (Fried)",
+        "aliases": ["fryums", "wheel chips", "farfar", "nalli", "bobby", "crispy fryums", "fried snack"],
+        "category": "Breakfast & Snacks",
+        "measurementType": "bowl_liquid",
+        "per100g": {"calories": 478, "protein": 5.2, "carbs": 64.5, "fat": 22.0, "sugar_g": 1.2},
+        "microsPer100g": {"fiber": 2.1, "sodium": 920, "iron": 1.2, "calcium": 24, "potassium": 165},
+        "standardServingLabel": "1 Katori · 10 Pieces (30g)",
+        "standardServingGrams": 30,
+        "bowlGrams": {"katori": 30, "smallBowl": 25, "mediumBowl": 40, "largeBowl": 55, "tbsp": 5},
+        "pieceGrams": 3,
+        "pieceLabel": "Piece",
+        "servingUnitName": "katori",
+        "oilProfile": {"showProminent": True, "defaultLevel": "standard", "baseOilGramsPerServing": 6.5},
+        "source": "curated",
+        "sourceReference": "Annam Alavu Curated Indian Portions",
+    },
+    {
+        "id": "vadagam",
+        "name": "Vadagam (Fried Crisp / Vadam)",
+        "aliases": ["vadagam", "vadam", "koozh vadam", "onion vadagam", "rice vadam", "appalam"],
+        "category": "Breakfast & Snacks",
+        "measurementType": "bowl_liquid",
+        "per100g": {"calories": 452, "protein": 4.8, "carbs": 62.0, "fat": 20.4, "sugar_g": 1.8},
+        "microsPer100g": {"fiber": 2.8, "sodium": 860, "iron": 1.6, "calcium": 32, "potassium": 190},
+        "standardServingLabel": "1 Katori · ~3 Pieces (35g)",
+        "standardServingGrams": 35,
+        "bowlGrams": {"katori": 35, "smallBowl": 30, "mediumBowl": 45, "largeBowl": 60, "tbsp": 8},
+        "pieceGrams": 12,
+        "pieceLabel": "Piece",
+        "servingUnitName": "katori",
+        "oilProfile": {"showProminent": True, "defaultLevel": "standard", "baseOilGramsPerServing": 7.0},
+        "source": "curated",
+        "sourceReference": "Annam Alavu Curated Indian Portions",
+    },
+    {
+        "id": "vatthal",
+        "name": "Vatthal (Fried Sun-Dried Vathal)",
+        "aliases": ["vatthal", "vathal", "sundakkai vathal", "manathakkali vathal", "mor milagai", "kothavarangai vathal"],
+        "category": "Breakfast & Snacks",
+        "measurementType": "bowl_liquid",
+        "per100g": {"calories": 418, "protein": 6.4, "carbs": 49.5, "fat": 21.8, "sugar_g": 2.6},
+        "microsPer100g": {"fiber": 6.8, "sodium": 980, "iron": 3.1, "calcium": 92, "potassium": 410},
+        "standardServingLabel": "1 Katori · 5 Pieces (25g)",
+        "standardServingGrams": 25,
+        "bowlGrams": {"katori": 25, "smallBowl": 20, "mediumBowl": 35, "largeBowl": 50, "tbsp": 6},
+        "pieceGrams": 5,
+        "pieceLabel": "Piece",
+        "servingUnitName": "katori",
+        "oilProfile": {"showProminent": True, "defaultLevel": "standard", "baseOilGramsPerServing": 5.5},
+        "source": "curated",
+        "sourceReference": "Annam Alavu Curated Indian Portions",
+    },
+]
 
 
 def load_curated_indian_foods() -> list[dict[str, Any]]:
-    """Load the 47 canonical curated Indian entries from dataset/curated JSON."""
+    """Load the canonical curated Indian entries from dataset/curated JSON."""
     curated_cache = ROOT / "data" / "processed" / "curated-indian-foods.json"
     items: list[dict[str, Any]] = []
     if curated_cache.exists():
@@ -822,8 +902,21 @@ def load_curated_indian_foods() -> list[dict[str, Any]]:
         existing = json.loads(OUT_DATASET_JSON.read_text(encoding="utf-8"))
         items = [f for f in existing.get("foods", []) if f.get("source") == "curated"]
 
+    existing_ids = {it["id"] for it in items}
+    for extra in EXTRA_CURATED_INDIAN_SNACKS:
+        if extra["id"] not in existing_ids:
+            items.append(extra)
+            existing_ids.add(extra["id"])
+
     for it in items:
         it["per100g"]["sugar_g"] = CURATED_SUGAR_PER_100G.get(it["id"], 0.0)
+        if it.get("bowlGrams"):
+            bg = it["bowlGrams"]
+            k = bg.get("katori", 150)
+            bg.setdefault("smallBowl", max(20, round(k * 0.75)))
+            bg.setdefault("mediumBowl", max(35, round(k * 1.2)))
+            bg.setdefault("largeBowl", max(50, round(k * 1.65)))
+            bg.setdefault("tbsp", max(3, round(k / 10)))
     if items:
         curated_cache.write_text(
             json.dumps(items, indent=2, ensure_ascii=False), encoding="utf-8"

@@ -1,3 +1,4 @@
+import { TRACKING_START_DATE_KEY } from '../data/initialState';
 import {
   ActivityLevel,
   AdherenceStatus,
@@ -363,14 +364,23 @@ export function computePortionGrams(food: FoodItem, selection: PortionSelection)
 
   if (food.measurementType === 'bowl_liquid') {
     const unit = selection.unit as BowlLiquidUnit;
-    const map = food.bowlGrams ?? {
-      katori: 150,
-      largeBowl: 250,
-      tbsp: 15,
+    const katoriG = food.bowlGrams?.katori ?? 150;
+    const map = {
+      katori: katoriG,
+      smallBowl: food.bowlGrams?.smallBowl ?? Math.max(20, Math.round(katoriG * 0.75)),
+      mediumBowl: food.bowlGrams?.mediumBowl ?? Math.max(35, Math.round(katoriG * 1.2)),
+      largeBowl: food.bowlGrams?.largeBowl ?? Math.max(50, Math.round(katoriG * 1.65)),
+      tbsp: food.bowlGrams?.tbsp ?? 15,
     };
     if (unit === 'katori') return Math.round(map.katori * qty);
+    if (unit === 'small_bowl') return Math.round(map.smallBowl * qty);
+    if (unit === 'medium_bowl') return Math.round(map.mediumBowl * qty);
     if (unit === 'large_bowl') return Math.round(map.largeBowl * qty);
     if (unit === 'tbsp') return Math.round(map.tbsp * qty);
+    if (unit === 'piece') {
+      const pieceGrams = food.pieceGrams ?? food.standardServingGrams;
+      return Math.round(pieceGrams * qty);
+    }
     return Math.round(qty);
   }
 
@@ -508,11 +518,19 @@ export function formatPortionLabel(
   } else if (food.measurementType === 'bowl_liquid') {
     const unit = selection.unit as BowlLiquidUnit;
     if (unit === 'katori') {
-      base = `${qtyStr} Katori · 150ml (${totalGrams}g)`;
+      base = `${qtyStr} Katori (${totalGrams}g)`;
+    } else if (unit === 'small_bowl') {
+      base = `${qtyStr} Small Bowl (${totalGrams}g)`;
+    } else if (unit === 'medium_bowl') {
+      base = `${qtyStr} Medium Bowl (${totalGrams}g)`;
     } else if (unit === 'large_bowl') {
-      base = `${qtyStr} Large Bowl · 250ml (${totalGrams}g)`;
+      base = `${qtyStr} Large Bowl (${totalGrams}g)`;
     } else if (unit === 'tbsp') {
       base = `${qtyStr} Tbsp (${totalGrams}g)`;
+    } else if (unit === 'piece') {
+      const pieceName = food.pieceLabel || 'Piece';
+      const plural = qty === 1 ? pieceName : `${pieceName}s`;
+      base = `${qtyStr} ${plural} (${totalGrams}g)`;
     }
   } else {
     const unit = selection.unit as CountableUnit;
@@ -818,36 +836,45 @@ export function formatFullDateLabel(dateKey: string): string {
 
 export function evaluateAdherence(calories: number, target: number): AdherenceStatus {
   if (calories <= 0) return 'unlogged';
-  const ratio = calories / Math.max(target, 1);
-  if (ratio >= 0.8 && ratio <= 1.08) return 'on_target';
-  return 'off_target';
+  const safeTarget = Math.max(target, 1);
+  if (calories <= safeTarget) return 'on_target';
+  if (calories <= safeTarget + 200) return 'slightly_over';
+  return 'over_limit';
 }
 
 export function build90DayHeatmap(
   todayKey: string,
   targetCalories: number,
-  logsByDate: Record<string, DayLog>
+  logsByDate: Record<string, DayLog>,
+  startDateKey: string = TRACKING_START_DATE_KEY
 ): HeatmapDay[] {
   const days: HeatmapDay[] = [];
+  const effectiveStart = startDateKey <= todayKey ? startDateKey : todayKey;
 
-  for (let offset = -89; offset <= 0; offset++) {
-    const key = shiftDateKey(todayKey, offset);
-    const isToday = offset === 0;
-    const liveLog = logsByDate[key];
+  let cursor = effectiveStart;
+  let guard = 0;
+  while (cursor <= todayKey && guard < 730) {
+    const isToday = cursor === todayKey;
+    const liveLog = logsByDate[cursor];
     const calories = liveLog ? sumDayMacros(liveLog).calories : 0;
 
     days.push({
-      dateKey: key,
-      label: formatFullDateLabel(key),
+      dateKey: cursor,
+      label: formatFullDateLabel(cursor),
       calories,
       target: targetCalories,
       status: evaluateAdherence(calories, targetCalories),
       isToday,
     });
+
+    cursor = shiftDateKey(cursor, 1);
+    guard++;
   }
 
   return days;
 }
+
+export const buildConsistencyHeatmap = build90DayHeatmap;
 
 export function formatWeightDisplay(
   weightKg: number,

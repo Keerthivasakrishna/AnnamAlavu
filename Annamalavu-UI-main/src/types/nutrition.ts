@@ -4,7 +4,14 @@ export type MeasurementType = 'flat' | 'bowl_liquid' | 'countable';
 
 export type FlatSize = 'small' | 'medium' | 'large';
 export type FlatUnit = FlatSize | 'grams';
-export type BowlLiquidUnit = 'katori' | 'large_bowl' | 'tbsp' | 'grams';
+export type BowlLiquidUnit =
+  | 'katori'
+  | 'small_bowl'
+  | 'medium_bowl'
+  | 'large_bowl'
+  | 'tbsp'
+  | 'piece'
+  | 'grams';
 export type CountableUnit = 'piece' | 'grams';
 
 export type OilLevel = 'none' | 'low' | 'standard' | 'extra';
@@ -113,6 +120,8 @@ export interface FoodItem {
   };
   bowlGrams?: {
     katori: number;
+    smallBowl?: number;
+    mediumBowl?: number;
     largeBowl: number;
     tbsp: number;
   };
@@ -178,7 +187,7 @@ export interface UserPreferences {
   showMealMacroDetails: boolean;
 }
 
-export type AdherenceStatus = 'on_target' | 'off_target' | 'unlogged';
+export type AdherenceStatus = 'on_target' | 'slightly_over' | 'over_limit' | 'unlogged';
 
 export interface DailyNutritionTotals {
   dateKey: string;
