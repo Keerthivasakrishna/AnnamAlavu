@@ -1,6 +1,0 @@
-{
-  "name": "NutriDesi",
-  "description": "Modern Indian health and calorie tracking app with smart katori, roti, and piece measurements.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

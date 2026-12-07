@@ -1,8 +1,35 @@
+# Dependencies & Build Outputs
 node_modules/
-build/
+**/node_modules/
 dist/
+**/dist/
+build/
+**/build/
 coverage/
-.DS_Store
-*.log
-.env*
+
+# Environment & Logs
+.env
+.env.*
 !.env.example
+*.log
+
+# IDE & OS
+.idea/
+**/.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Android / Gradle generated artifacts
+**/.gradle/
+**/local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class

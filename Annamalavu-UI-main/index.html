@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Annam Alavu — Indian Calorie &amp; Macro Tracker</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#059669" />
+    <meta property="og:image" content="/icons/icon-512.png" />
+    <meta
+      name="description"
+      content="Modern Indian health and calorie tracking app with smart katori, roti, and piece measurements."
+    />
+    <meta property="og:title" content="Annam Alavu — Indian Calorie &amp; Macro Tracker" />
+    <meta
+      property="og:description"
+      content="Modern Indian health and calorie tracking app with smart katori, roti, and piece measurements."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var cached = localStorage.getItem('annam_alavu_theme_v1');
+          var prefs = cached ? JSON.parse(cached) : null;
+          if (!prefs) {
+            var full = localStorage.getItem('annam_alavu_state_v1');
+            prefs = full ? JSON.parse(full).preferences : null;
+          }
+          if (prefs) {
+            var root = document.documentElement;
+            if (prefs.theme === 'dark') root.classList.add('dark');
+            else root.classList.remove('dark');
+            if (prefs.accent) root.setAttribute('data-accent', prefs.accent);
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F8FAFC] text-slate-900 antialiased selection:bg-emerald-100 selection:text-emerald-900 dark:bg-slate-950 dark:text-slate-100 dark:selection:bg-emerald-900/50 dark:selection:text-emerald-100">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

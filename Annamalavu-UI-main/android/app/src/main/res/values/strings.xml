@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Annam Alavu</string>
+    <string name="title_activity_main">Annam Alavu</string>
+    <string name="package_name">com.annamalavu.tracker</string>
+    <string name="custom_url_scheme">com.annamalavu.tracker</string>
+</resources>
